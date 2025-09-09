@@ -1,0 +1,548 @@
+{
+  "name": "Leave-Request-Approval-v2",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Leave Request Form (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": ,
+          "mode": "list",
+          "cachedResultName": "Leave Request Record",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['Manager\\'s Email'] }}",
+        "subject": "Leave Approval",
+        "message": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;\">\n    \n    <h2 style=\"color: #333; text-align: center;\">New Leave Request</h2>\n    \n    <p>A new leave request has been submitted. Please find the details below:</p>\n    \n    <table style=\"width: 100%; border-collapse: collapse; margin-bottom: 20px;\">\n        <tr style=\"background-color: #f2f2f2;\">\n            <th style=\"padding: 12px; text-align: left; border: 1px solid #ddd; width: 30%;\">Field</th>\n            <th style=\"padding: 12px; text-align: left; border: 1px solid #ddd; width: 70%;\">Details</th>\n        </tr>\n        <tr>\n            <td style=\"padding: 12px; border: 1px solid #ddd;\"><strong>Employee's Name</strong></td>\n            <td style=\"padding: 12px; border: 1px solid #ddd;\">{{ $json['Employee Name'] }}</td>\n        </tr>\n        <tr>\n            <td style=\"padding: 12px; border: 1px solid #ddd;\"><strong>Leave Dates</strong></td>\n            <td style=\"padding: 12px; border: 1px solid #ddd;\">{{ $json['Start Date'] }} to {{ $json['End Date'] }}</td>\n        </tr>\n        <tr>\n            <td style=\"padding: 12px; border: 1px solid #ddd;\"><strong>Reason</strong></td>\n            <td style=\"padding: 12px; border: 1px solid #ddd;\">{{ $json.Reason }}</td>\n        </tr>\n        <tr>\n            <td style=\"padding: 12px; border: 1px solid #ddd;\"><strong>Timestamp</strong></td>\n            <td style=\"padding: 12px; border: 1px solid #ddd;\">{{ $json.Timestamp }}</td>\n        </tr>\n    </table>\n    \n    <p style=\"text-align: center;\"><strong>Please choose an action:</strong></p>\n    \n    <div style=\"text-align: center;\">\n        <a href=\"http://localhost:5678/webhook/leave-approval?action=approve\" \n           style=\"background-color: #4CAF50; color: white; padding: 12px 25px; text-align: center; text-decoration: none; display: inline-block; border-radius: 5px; font-weight: bold; margin-right: 10px;\">\n           Approve\n        </a>\n        <a href=\"http://localhost:5678/webhook/leave-denied?action=reject\" \n           style=\"background-color: #f44336; color: white; padding: 12px 25px; text-align: center; text-decoration: none; display: inline-block; border-radius: 5px; font-weight: bold;\">\n           Reject\n        </a>\n    </div>\n\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "",
+      "name": "Send a message",
+      "webhookId": "",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.json['Your Email'] }}",
+        "subject": "=Response to: {{ $json.json['Type of Leave'] }}",
+        "emailType": "text",
+        "message": "={{ $json.json['Employee Name'] }} ,\nYour Leave has been Approved ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        896,
+        224
+      ],
+      "id": "",
+      "name": "Send a message1",
+      "webhookId": "",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "leave-approval",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        224
+      ],
+      "id": "",
+      "name": "Approved",
+      "webhookId": ""
+    },
+    {
+      "parameters": {
+        "path": "leave-denied",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        448
+      ],
+      "id": "",
+      "name": "Denied",
+      "webhookId": ""
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.json['Your Email'] }}",
+        "subject": "=Response to: {{ $json.json['Type of Leave'] }}",
+        "emailType": "text",
+        "message": "={{ $json.json['Employee Name'] }} ,\nYour Leave has been Denied . For further queries , please contact your reporting manager.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        896,
+        448
+      ],
+      "id": "",
+      "name": "Send a message2",
+      "webhookId": "",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "44d9ea23-2442-47b0-844b-fd261254ad78",
+              "name": "Start Date",
+              "value": "={{ $json['Start Date'] }}",
+              "type": "string"
+            },
+            {
+              "id": "12e9332b-2850-4b44-9837-952a42f0722a",
+              "name": "End Date",
+              "value": "={{ $json['End Date'] }}",
+              "type": "string"
+            },
+            {
+              "id": "ba92bacf-a597-4836-9e4b-9f8e2769a4eb",
+              "name": "Employee Name",
+              "value": "={{ $json['Employee Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "ee5d1a17-8ab0-45c9-94c3-492a8951f3ee",
+              "name": "Type of Leave",
+              "value": "={{ $json['Type of Leave'] }}",
+              "type": "string"
+            },
+            {
+              "id": "c6eb2e9d-3bb0-472c-b772-35b605926566",
+              "name": "Reason",
+              "value": "={{ $json.Reason }}",
+              "type": "string"
+            },
+            {
+              "id": "fd15c806-51a5-4f00-8da5-ef8ed1c91c10",
+              "name": "Manager's Email",
+              "value": "={{ $json['Manager\\'s Email'] }}",
+              "type": "string"
+            },
+            {
+              "id": "6ac58271-06a7-4269-ada8-a13588ffbd9e",
+              "name": "Timestamp",
+              "value": "={{ $json.Timestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "0b81fc96-6a84-4aa1-9d75-c34e42494caa",
+              "name": "Employee Email",
+              "value": "={{ $json['Your Email'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "7bfbaab9-38e7-4f0a-aaa6-bdd412a119ef",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Leave Request Form (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": ,
+          "mode": "list",
+          "cachedResultName": "Leave Request Record",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/"
+        },
+        "combineFilters": "OR",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        224
+      ],
+      "id": "878a1cd0-a6dd-42ce-8808-235bcce6d18c",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Leave Request Form (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": ,
+          "mode": "list",
+          "cachedResultName": "Leave Request Record",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        448
+      ],
+      "id": "4a1773b3-3472-4d00-bd7f-133dc005506d",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "Timestamp",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        448,
+        448
+      ],
+      "id": "de380992-a1fd-493f-bd95-3210364d329d",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "Timestamp",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        448,
+        224
+      ],
+      "id": "511fe312-7e24-4fbd-b264-0d5a05485b21",
+      "name": "Sort1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const latestItem = items[0];\nreturn [{ json: latestItem }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        224
+      ],
+      "id": "bb1564ad-3c7e-425f-9133-b99912eb6729",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "jsCode": "const latestItem = items[0];\nreturn [{ json: latestItem }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        448
+      ],
+      "id": "23302aa4-eea4-4955-baa0-901f965d1982",
+      "name": "Code1"
+    }
+  ],
+  "pinData": {
+    "Approved": [
+      {
+        "json": {
+          "headers": {
+            "host": "localhost:5678",
+            "user-agent": "",
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "accept-language": "en-US,en;q=0.5",
+            "accept-encoding": "gzip, deflate, br, zstd",
+            "connection": "keep-alive",
+            "cookie": "rl_session=",
+            "upgrade-insecure-requests": "1",
+            "sec-fetch-dest": "document",
+            "sec-fetch-mode": "navigate",
+            "sec-fetch-site": "cross-site",
+            "sec-fetch-user": "?1",
+            "priority": "u=0, i"
+          },
+          "params": {},
+          "query": {
+            "action": "approve"
+          },
+          "body": {},
+          "webhookUrl": "http://localhost:5678/webhook/leave-approved",
+          "executionMode": "production"
+        }
+      }
+    ],
+    "Google Sheets Trigger": [
+      {
+        "json": {
+          "Timestamp": "9/8/2025 16:18:28",
+          "Employee Name": "",
+          "Type of Leave": "",
+          "Start Date": "12/09/2025",
+          "End Date": "13/09/2025",
+          "Manager's Email": "",
+          "Reason": "",
+          "Your Email": ""
+        }
+      }
+    ],
+    "Denied": [
+      {
+        "json": {
+          "headers": {
+            "host": "localhost:5678",
+            "user-agent": "",
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "accept-language": "en-US,en;q=0.5",
+            "accept-encoding": "gzip, deflate, br, zstd",
+            "connection": "keep-alive",
+            "cookie": "rl_session=",
+            "upgrade-insecure-requests": "1",
+            "sec-fetch-dest": "document",
+            "sec-fetch-mode": "navigate",
+            "sec-fetch-site": "cross-site",
+            "sec-fetch-user": "?1",
+            "if-none-match": """,
+            "priority": "u=0, i"
+          },
+          "params": {},
+          "query": {
+            "action": "reject"
+          },
+          "body": {},
+          "webhookUrl": "http://localhost:5678/webhook/leave-denied",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Denied": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Sort1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort1": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "db08a19d-8a90-402e-bd77-8a8380be58fd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": ""
+  },
+  "id": "",
+  "tags": []
+}
